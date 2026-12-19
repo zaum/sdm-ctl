@@ -42,14 +42,14 @@ type linuxALSASink struct {
 	frameBytes   int
 	periodFrames int
 	bufferFrames int
-	startFrames  uint64
-	boundary     uint64
+	startFrames  uframes
+	boundary     uframes
 	ioMode       string
 
 	// MMAP_INTERLEAVED fields (nil when ioMode == "rw").
 	mmapBuf            []byte
-	applPtr            uint64
-	lastBufferedFrames uint64
+	applPtr            uframes
+	lastBufferedFrames uframes
 
 	// H12: Diretta-style 1 ms Constant-Load Micro-Slice MMAP pacing.
 	microSlice  bool
@@ -148,24 +148,24 @@ func openALSASinkWithAccess(cfg SinkConfig, accessMode uint32, modeLabel string)
 
 	// Build a 50% pre-start DMA cushion (clamped to <= 120 ms max start delay on oversized driver buffers)
 	// so real-time 1.000x live modulators (AMR DSD128-DSD512) never ride on the razor's edge of 1 period!
-	startFrames := uint64(actualBuf / 2)
-	if maxStart := uint64((int64(cfg.Rate) * 120) / 1000); maxStart > uint64(actualPeriod*2) && startFrames > maxStart {
+	startFrames := uframes(actualBuf / 2)
+	if maxStart := uframes((int64(cfg.Rate) * 120) / 1000); maxStart > uframes(actualPeriod*2) && startFrames > maxStart {
 		startFrames = maxStart
 	}
-	if minStart := uint64(actualPeriod * 2); minStart <= uint64(actualBuf) && startFrames < minStart {
+	if minStart := uframes(actualPeriod * 2); minStart <= uframes(actualBuf) && startFrames < minStart {
 		startFrames = minStart
 	}
-	if startFrames == 0 || startFrames > uint64(actualBuf) {
-		startFrames = uint64(actualPeriod)
+	if startFrames == 0 || startFrames > uframes(actualBuf) {
+		startFrames = uframes(actualPeriod)
 	}
 
 	sw := sndPCMSWParams{
 		TStampMode:     1,
 		PeriodStep:     1,
-		AvailMin:       uint64(actualPeriod),
+		AvailMin:       uframes(actualPeriod),
 		XferAlign:      1,
 		StartThreshold: startFrames,
-		StopThreshold:  uint64(actualBuf),
+		StopThreshold:  uframes(actualBuf),
 	}
 	if err := ioctlPtr(fd, ioctlPCMSWParams, unsafe.Pointer(&sw)); err != nil {
 		return nil, fmt.Errorf("alsa sw_params: %w", err)
@@ -188,7 +188,7 @@ func openALSASinkWithAccess(cfg SinkConfig, accessMode uint32, modeLabel string)
 
 	boundary := sw.Boundary
 	if boundary == 0 {
-		boundary = uint64(actualBuf)
+		boundary = uframes(actualBuf)
 	}
 
 	ok = true
@@ -250,7 +250,7 @@ func (s *linuxALSASink) writeFramesMMAPSlice(buf []byte, frames int) error {
 		rem -= chunk
 
 		// Pace only when ring buffer has >= 2 periods of safety cushion; never delay pre-fill or recovery!
-		if rem > 0 && s.rate > 0 && s.lastBufferedFrames >= uint64(s.periodFrames*2) {
+		if rem > 0 && s.rate > 0 && s.lastBufferedFrames >= uframes(s.periodFrames*2) {
 			chunkDur := time.Duration(int64(chunk) * int64(time.Second) / int64(s.rate))
 			now := time.Now()
 			if s.nextSliceAt.IsZero() || now.Sub(s.nextSliceAt) > 10*time.Millisecond {
@@ -281,7 +281,7 @@ func (s *linuxALSASink) writeFramesRW(buf []byte, frames int) error {
 
 		xfer := sndXferi{
 			Buf:    uintptr(unsafe.Pointer(&buf[offset])),
-			Frames: uint64(remaining),
+			Frames: uframes(remaining),
 		}
 		err := ioctlPtr(fd, ioctlPCMWriteIFrames, unsafe.Pointer(&xfer))
 		if err != nil {
@@ -310,7 +310,7 @@ func (s *linuxALSASink) writeFramesRW(buf []byte, frames int) error {
 func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 	offset := 0
 	remaining := frames
-	bufSize := uint64(s.bufferFrames)
+	bufSize := uframes(s.bufferFrames)
 
 	for remaining > 0 {
 		s.mu.Lock()
@@ -325,7 +325,7 @@ func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 		sp := sndPCMSyncPtr{
 			Flags:    sndPCMSyncPtrHWSync | sndPCMSyncPtrAppl | sndPCMSyncPtrAvailMin,
 			ApplPtr:  s.applPtr,
-			AvailMin: uint64(s.periodFrames),
+			AvailMin: uframes(s.periodFrames),
 		}
 		if err := ioctlPtr(fd, ioctlPCMSyncPtr, unsafe.Pointer(&sp)); err != nil {
 			if errors.Is(err, syscall.EINTR) {
@@ -343,7 +343,7 @@ func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 		}
 
 		// Compute free frames in the ring buffer (modulo boundary).
-		var avail uint64
+		var avail uframes
 		if sp.HWPtr+bufSize >= s.applPtr {
 			avail = sp.HWPtr + bufSize - s.applPtr
 		} else {
@@ -363,7 +363,7 @@ func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 			continue
 		}
 
-		toCopy := uint64(remaining)
+		toCopy := uframes(remaining)
 		if toCopy > avail {
 			toCopy = avail
 		}
@@ -398,7 +398,7 @@ func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 		commit := sndPCMSyncPtr{
 			Flags:    0, // write appl_ptr & avail_min to kernel
 			ApplPtr:  s.applPtr,
-			AvailMin: uint64(s.periodFrames),
+			AvailMin: uframes(s.periodFrames),
 		}
 		if err := ioctlPtr(fd, ioctlPCMSyncPtr, unsafe.Pointer(&commit)); err != nil {
 			return fmt.Errorf("alsa mmap commit sync_ptr: %w", err)
@@ -407,7 +407,7 @@ func (s *linuxALSASink) writeFramesMMAP(buf []byte, frames int) error {
 		// Start playback once start threshold cushion is filled in PREPARED state.
 		thresh := s.startFrames
 		if thresh == 0 {
-			thresh = uint64(s.periodFrames)
+			thresh = uframes(s.periodFrames)
 		}
 		if sp.State == sndPCMStatePrepared && s.applPtr >= thresh {
 			if err := ioctlNoArg(fd, ioctlPCMStart); err != nil && !errors.Is(err, syscall.EBADFD) {
@@ -427,10 +427,8 @@ type linuxPollFD struct {
 func waitPollOut(fd int, timeoutMs int) error {
 	const pollOut = 0x0004
 	pfd := linuxPollFD{Fd: int32(fd), Events: pollOut}
-	ts := syscall.Timespec{
-		Sec:  int64(timeoutMs / 1000),
-		Nsec: int64(timeoutMs%1000) * 1_000_000,
-	}
+	// Timespec is two 32-bit longs on armv7 and two 64-bit ones on amd64/arm64.
+	ts := syscall.NsecToTimespec(int64(timeoutMs) * 1_000_000)
 	_, _, errno := syscall.Syscall6(
 		syscall.SYS_PPOLL,
 		uintptr(unsafe.Pointer(&pfd)),

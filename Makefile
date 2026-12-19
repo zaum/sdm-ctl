@@ -3,7 +3,7 @@ VERSION  ?= 0.8.2
 DIST_DIR := dist
 LDFLAGS  := -s -w -X main.version=$(VERSION)
 
-.PHONY: all build build-arm64 test vet deb run-dev clean
+.PHONY: all build build-arm64 build-armv7 test vet deb run-dev clean
 
 all: test build-arm64
 
@@ -20,6 +20,10 @@ build:
 build-arm64:
 	mkdir -p $(DIST_DIR)
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o $(DIST_DIR)/$(APP_NAME)-linux-arm64 ./cmd/sdm-ctl
+
+build-armv7:
+	mkdir -p $(DIST_DIR)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -ldflags "$(LDFLAGS)" -o $(DIST_DIR)/$(APP_NAME)-linux-armv7 ./cmd/sdm-ctl
 
 NFPM     ?= $(shell command -v nfpm 2>/dev/null || echo "go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2")
 

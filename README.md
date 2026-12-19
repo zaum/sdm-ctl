@@ -1,6 +1,6 @@
 # sdm-ctl
 
-> **Zero-daemon, zero-dependency, single-binary (`CGO_ENABLED=0`) bit-perfect audio transport & SDM testbench for ARM64 Linux SBCs.**
+> **Zero-daemon, zero-dependency, single-binary (`CGO_ENABLED=0`) bit-perfect audio transport & SDM testbench for ARM64 and ARMv7 (32-bit) Linux SBCs.**
 > *Powered by AMR · Canonical reference implementation of [IETF `draft-sholokhov-sdmlink-00`](https://datatracker.ietf.org/doc/draft-sholokhov-sdmlink/) ([sdm-lab.org](https://sdm-lab.org/))*
 
 `sdm-ctl` replaces an entire stack of heavy Linux audio daemons (`mpd`, `upmpdcli`, `shairport-sync`, `nqptp`, `avahi-daemon`, `squeezelite`) with a **single ~8 MB static Go binary (~3.7 MB RSS at runtime)** talking directly to Linux ALSA hardware via raw kernel ioctls and zero-copy `MMAP_INTERLEAVED` DMA rings.
@@ -112,6 +112,14 @@ make run-dev
 # Cross-compile static ARM64 binary (CGO_ENABLED=0) & build .deb via nfpm
 make deb VERSION=0.8.0
 # Output: dist/sdm-ctl_0.8.0_arm64.deb
+```
+
+On a 32-bit ARMv7 board (BeagleBone Black, Pi 2/3 in 32-bit mode) build the
+32-bit target instead; the ALSA layer sizes its ioctl structs for the running
+kernel's word size, so `snd_pcm_hw_params` is 604 bytes there rather than 608:
+
+```sh
+make build-armv7   # dist/sdm-ctl-linux-armv7
 ```
 
 Install on DietPi / Debian ARM64 (e.g. NanoPi NEO3, Raspberry Pi):
