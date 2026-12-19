@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,7 +60,7 @@
           <span class="state-caption">XRUNS</span>
           <div class="xrun-inline">
             <span id="xrun-count" class="xrun-num mono">0</span>
-            <button id="btn-reset-xrun" class="btn-mini" type="button" title="Сбросить счётчик XRUN">RST</button>
+            <button id="btn-reset-xrun" class="btn-mini" type="button" title="Reset the XRUN counter">RST</button>
           </div>
         </div>
       </div>
@@ -69,12 +69,12 @@
     <!-- EXPLICIT INPUT -> OUTPUT SIGNAL PATH STRIP -->
     <div class="io-path-strip">
       <div class="io-path-box">
-        <span class="io-path-label">ВХОДНОЙ ТРАКТ (INPUT)</span>
+        <span class="io-path-label">INPUT PATH (SOURCE)</span>
         <span id="path-input" class="io-path-val mono">—</span>
       </div>
       <div class="io-path-arrow mono">──▶</div>
       <div class="io-path-box">
-        <span class="io-path-label">ВЫХОДНОЙ ТРАКТ (OUTPUT → DAC)</span>
+        <span class="io-path-label">OUTPUT PATH (→ DAC)</span>
         <span id="path-output" class="io-path-val mono accent-cyan">—</span>
       </div>
     </div>
@@ -83,7 +83,7 @@
   <!-- SIGNAL PATH: 4-Source In-Process Arbitration -> Exclusive ALSA USB-DAC -->
   <section class="card card-full">
     <div class="card-header">
-      <h2>Маршрут сигнала — UPnP / Music Assistant / AirPlay / SDM-Link Арбитраж</h2>
+      <h2>Signal Path — UPnP / Music Assistant / AirPlay / SDM-Link Arbitration</h2>
       <button id="btn-release" class="btn btn-danger btn-compact" type="button">Release Audio Device</button>
     </div>
 
@@ -110,7 +110,7 @@
             <span>LMS: <strong id="slim-status">—</strong></span>
           </div>
           <div class="inline-form">
-            <input id="slim-server-input" class="mono" type="text" placeholder="IP сервера (пусто = авто UDP :3483)">
+            <input id="slim-server-input" class="mono" type="text" placeholder="Server IP (empty = auto UDP :3483)">
             <button id="btn-slim-save" class="btn-mini" type="button">SET</button>
           </div>
         </div>
@@ -124,7 +124,7 @@
             <span>RAOP: <strong id="airplay-status">—</strong></span>
             <span>mDNS: <strong>pure Go</strong></span>
           </div>
-          <div id="airplay-sub" class="pipe-sub mono">Ожидание AirPlay сессии (ALAC / PCM)</div>
+          <div id="airplay-sub" class="pipe-sub mono">Waiting for an AirPlay session (ALAC / PCM)</div>
         </div>
 
         <div id="node-sdmlink" class="pipe-node">
@@ -144,10 +144,10 @@
 
       <div id="node-dac" class="pipe-node pipe-node-dac">
         <div class="pipe-node-top">
-          <span class="pipe-title">ALSA USB-ЦАП</span>
+          <span class="pipe-title">ALSA USB DAC</span>
           <span id="dac-lock-pill" class="pipe-state">FREE</span>
         </div>
-        <div id="dac-name" class="pipe-dac-name">USB-ЦАП не обнаружен</div>
+        <div id="dac-name" class="pipe-dac-name">No USB DAC detected</div>
         <div id="dac-meta" class="pipe-sub mono">hw:CARD=—,DEV=0</div>
         <div class="pipe-details mono" style="margin-top:auto;">
           <span>RT: <strong id="dac-rt-badge">—</strong></span>
@@ -160,7 +160,7 @@
   <section class="grid">
     <section class="card">
       <div class="card-header">
-        <h2>Буфер ALSA — Real-Time (30s)</h2>
+        <h2>ALSA Buffer — Real-Time (30s)</h2>
         <span id="buffer-pct" class="mono accent-cyan">0.0%</span>
       </div>
 
@@ -182,7 +182,7 @@
 
     <section class="card">
       <div class="card-header">
-        <h2>Джиттер буфера (Δ Frames) — Real-Time</h2>
+        <h2>Buffer Jitter (Δ Frames) — Real-Time</h2>
         <span id="jitter-now" class="mono accent-green">0 fr</span>
       </div>
 
@@ -202,7 +202,7 @@
   <!-- KERNEL & USB DETERMINISM MICROSCOPE (RT AUTO-PINNING + LATENCY SCOPE) -->
   <section class="card card-full">
     <div class="card-header">
-      <h2>Микроскоп детерминизма ядра и USB — RT Auto-Pinning &amp; DMA Latency Scope</h2>
+      <h2>Kernel &amp; USB Determinism Microscope — RT Auto-Pinning &amp; DMA Latency Scope</h2>
       <div style="display:flex; align-items:center; gap:10px;">
         <span id="scope-last-us" class="mono accent-amber">0 µs</span>
         <button id="btn-reset-scope" class="btn-mini" type="button">RESET SCOPE</button>
@@ -276,7 +276,7 @@
           <button id="btn-dark-gate" class="bp-pill active" type="button">ARMED</button>
         </div>
         <div id="dark-gate-val" class="appliance-val">LEDs · USB-PM · C-State 0µs · RPS</div>
-        <div id="dark-gate-sub" class="appliance-sub">Изоляция CPU #3 (RPS/kworker/vmstat)</div>
+        <div id="dark-gate-sub" class="appliance-sub">CPU #3 isolation (RPS/kworker/vmstat)</div>
       </div>
 
       <!-- H11: Quiet-PHY 802.3az EEE + DSCP EF Hardware QoS -->
@@ -296,7 +296,7 @@
           <button id="btn-altset-guard" class="bp-pill active" type="button">GUARD: ON</button>
         </div>
         <div id="bitproof-val" class="appliance-val">CRC32 / MD5: STANDBY</div>
-        <div id="bitproof-sub" class="appliance-sub">15ms 0x69 DSD/PCM шлюз · 0 verified</div>
+        <div id="bitproof-sub" class="appliance-sub">15ms 0x69 DSD/PCM gate · 0 verified</div>
       </div>
 
       <!-- H6: GC Freeze & Pre-Pinned Arena -->
@@ -306,7 +306,7 @@
           <button id="btn-gc-freeze" class="bp-pill active" type="button">ARMED</button>
         </div>
         <div id="gc-freeze-val" class="appliance-val">Stream GC: 0 · Heap: 0.0 MB</div>
-        <div id="gc-freeze-sub" class="appliance-sub">Pre-pinned 2×256 KB · STW=0 без UI</div>
+        <div id="gc-freeze-sub" class="appliance-sub">Pre-pinned 2×256 KB · STW=0 without UI</div>
       </div>
 
       <!-- H4: Universal DAC Clock-Hold -->
@@ -321,7 +321,7 @@
           <button class="seg-btn seg-mini seg-hold" type="button" data-hold="5"><span>5s</span></button>
           <button class="seg-btn seg-mini seg-hold" type="button" data-hold="10"><span>10s</span></button>
         </div>
-        <div id="clock-hold-sub" class="appliance-sub">0x69 DSD / DoP / 0x00 PCM удержание PLL</div>
+        <div id="clock-hold-sub" class="appliance-sub">0x69 DSD / DoP / 0x00 PCM PLL hold</div>
       </div>
 
       <!-- H3: Zero-Disk-Write & Read-Only RootFS -->
@@ -332,8 +332,8 @@
         </div>
         <div id="storage-val" class="appliance-val">RootFS: ext4 (RW) · Writes: 0</div>
         <div class="appliance-actions">
-          <button id="btn-commit-flash" class="btn-mini" type="button" title="Транзакционный сброс настроек на флеш (MS_REMOUNT rw→fsync→ro)">COMMIT FLASH</button>
-          <button id="btn-toggle-ro" class="btn-mini" type="button" title="Переключить корневую ФС между Read-Only (Appliance) и Read-Write">LOCK RO</button>
+          <button id="btn-commit-flash" class="btn-mini" type="button" title="Transactional settings flush to flash (MS_REMOUNT rw→fsync→ro)">COMMIT FLASH</button>
+          <button id="btn-toggle-ro" class="btn-mini" type="button" title="Toggle the root filesystem between Read-Only (Appliance) and Read-Write">LOCK RO</button>
         </div>
       </div>
     </div>
@@ -343,16 +343,16 @@
   <section class="grid">
     <section class="card">
       <div class="card-header">
-        <h2>Выбор Input / Output и режим DSD</h2>
+        <h2>Input / Output selection and DSD mode</h2>
         <button id="btn-rescan" class="btn btn-secondary btn-compact" type="button">Rescan DAC</button>
       </div>
 
       <div class="control-group">
-        <label class="label">Вход (Input Source)</label>
+        <label class="label">Input (source)</label>
         <div class="segmented segmented-5" role="group" aria-label="Input Source">
           <button class="seg-btn seg-input" type="button" data-input="auto">
-            <span>Авто</span>
-            <small class="mono">все 4</small>
+            <span>Auto</span>
+            <small class="mono">all 4</small>
           </button>
           <button class="seg-btn seg-input" type="button" data-input="upnp">
             <span>UPnP</span>
@@ -374,18 +374,18 @@
       </div>
 
       <div class="control-group">
-        <label class="label" for="dac-select">Выход (Output USB-ЦАП)</label>
+        <label class="label" for="dac-select">Output (USB DAC)</label>
         <div class="select-row">
           <select id="dac-select">
-            <option value="">Нет обнаруженных USB-ЦАП</option>
+            <option value="">No USB DAC found</option>
           </select>
-          <button id="btn-select-dac" class="btn btn-primary btn-compact" type="button">Выбрать</button>
+          <button id="btn-select-dac" class="btn btn-primary btn-compact" type="button">Select</button>
         </div>
-        <div id="dac-caps" class="hint mono">Форматы: —</div>
+        <div id="dac-caps" class="hint mono">Formats: —</div>
       </div>
 
       <div class="control-group">
-        <label class="label">Режим вывода DSD (Hot-Reload · авто DoP → Native)</label>
+        <label class="label">DSD output mode (Hot-Reload · auto DoP → Native)</label>
         <div class="segmented" role="group" aria-label="DSD Mode">
           <button id="btn-mode-native" class="seg-btn" type="button" data-mode="native">
             <span>Native DSD</span>
@@ -393,13 +393,13 @@
           </button>
           <button id="btn-mode-dop" class="seg-btn" type="button" data-mode="dop">
             <span>DoP</span>
-            <small class="mono">S32_LE 0x05/FA · до DSD256</small>
+            <small class="mono">S32_LE 0x05/FA · up to DSD256</small>
           </button>
         </div>
       </div>
 
       <div class="control-group">
-        <label class="label">Пресет буфера ALSA и режим I/O</label>
+        <label class="label">ALSA buffer preset and I/O mode</label>
         <div class="segmented segmented-3" role="group" aria-label="ALSA Buffer Preset">
           <button class="seg-btn seg-buf" type="button" data-preset="low">
             <span>SDM</span>
@@ -432,7 +432,7 @@
 
       <div class="control-group">
         <div class="mixer-head">
-          <label class="label">Аппаратная громкость UAC2</label>
+          <label class="label">UAC2 hardware volume</label>
           <button id="btn-bp-lock" class="bp-pill active" type="button">BIT-PERFECT LOCK · 100%</button>
         </div>
         <div class="volume-row">
@@ -440,20 +440,20 @@
           <span id="volume-val" class="mono vol-val">100%</span>
           <button id="btn-mute" class="btn btn-secondary btn-compact" type="button" disabled>MUTE</button>
         </div>
-        <div id="mixer-hint" class="hint mono">Микшер ЦАП: заблокирован на 100% (Bit-Perfect)</div>
+        <div id="mixer-hint" class="hint mono">DAC mixer: locked at 100% (Bit-Perfect)</div>
       </div>
     </section>
 
     <!-- DAC TESTBENCH + QUICK PLAY -->
     <section class="card">
       <div class="card-header">
-        <h2>DAC Testbench — Генератор сигналов (64-bit)</h2>
+        <h2>DAC Testbench — Signal Generator (64-bit)</h2>
         <button id="btn-tb-sweep" class="btn btn-secondary btn-compact" type="button">Auto Rate Sweep</button>
       </div>
 
       <div class="tb-grid">
         <div class="control-group">
-          <label class="label" for="tb-signal">Тип сигнала</label>
+          <label class="label" for="tb-signal">Signal type</label>
           <select id="tb-signal">
             <option value="sine">Sine Wave (64-bit)</option>
             <option value="jtest">24-bit J-Test (Fs/4 + Fs/192)</option>
@@ -466,7 +466,7 @@
         </div>
 
         <div class="control-group">
-          <label class="label" for="tb-rate">Частота / DSD</label>
+          <label class="label" for="tb-rate">Rate / DSD</label>
           <select id="tb-rate">
             <option value="44100">PCM 44.1 kHz</option>
             <option value="48000" selected>PCM 48 kHz</option>
@@ -486,12 +486,12 @@
         </div>
 
         <div class="control-group">
-          <label class="label" for="tb-freq">Частота тона (Hz)</label>
+          <label class="label" for="tb-freq">Tone frequency (Hz)</label>
           <input id="tb-freq" class="mono" type="number" min="20" max="96000" step="1" value="1000">
         </div>
 
         <div class="control-group">
-          <label class="label" for="tb-channel">Каналы / Фаза</label>
+          <label class="label" for="tb-channel">Channels / Phase</label>
           <select id="tb-channel">
             <option value="stereo">Stereo (L + R In-Phase)</option>
             <option value="left">Left Only</option>
@@ -503,7 +503,7 @@
 
       <div class="control-group">
         <div class="mixer-head">
-          <label class="label" for="tb-level">Уровень (dBFS)</label>
+          <label class="label" for="tb-level">Level (dBFS)</label>
           <span id="tb-level-val" class="mono accent-cyan">-12.0 dBFS</span>
         </div>
         <input id="tb-level" class="vol-slider" type="range" min="-60" max="0" step="0.5" value="-12">
@@ -526,7 +526,7 @@
       <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;">
 
       <div class="card-header">
-        <h2>Быстрый запуск URL (Direct HTTP / UPnP)</h2>
+        <h2>Quick URL playback (Direct HTTP / UPnP)</h2>
       </div>
       <form id="play-form" class="play-form">
         <div class="select-row">
