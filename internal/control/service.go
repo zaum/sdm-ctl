@@ -1487,19 +1487,19 @@ func buildUnifiedSignalPaths(
 	default:
 		switch inputMode {
 		case InputModeUPnP:
-			inPath = "UPnP / Direct (эксклюзивно)"
+			inPath = "UPnP / Direct (exclusive)"
 		case InputModeSlimProto:
-			inPath = "Music Assistant / SlimProto (эксклюзивно)"
+			inPath = "Music Assistant / SlimProto (exclusive)"
 		case InputModeAirPlay:
-			inPath = "AirPlay RAOP (эксклюзивно)"
+			inPath = "AirPlay RAOP (exclusive)"
 		case InputModeSDMLink:
-			inPath = "SDM-Link Raw Transport (эксклюзивно)"
+			inPath = "SDM-Link Raw Transport (exclusive)"
 		default:
-			inPath = "Авто · UPnP + Music Assistant + AirPlay + SDM-Link"
+			inPath = "Auto · UPnP + Music Assistant + AirPlay + SDM-Link"
 		}
 		if pl.ClockHold {
 			return inPath, fmt.Sprintf("CLOCK-HOLD · %s (%d Hz · %.1fs PLL Lock)", pl.ClockHoldFormat, pl.ClockHoldRate, float64(pl.ClockHoldRemMs)/1000.0)
 		}
-		return inPath, "ALSA IDLE · нет сигнала"
+		return inPath, "ALSA IDLE · no signal"
 	}
 }

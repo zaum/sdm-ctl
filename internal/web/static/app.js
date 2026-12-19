@@ -269,7 +269,7 @@
         if (list.length === 0) {
           const opt = document.createElement("option");
           opt.value = "";
-          opt.textContent = "USB-ЦАП не обнаружены";
+          opt.textContent = "No USB DAC found";
           els.dacSelect.appendChild(opt);
         } else {
           list.forEach((d) => {
@@ -288,9 +288,9 @@
     if (s.dac) {
       const fmts = (s.dac.formats && s.dac.formats.length) ? s.dac.formats.join(", ") : "—";
       const maxRate = s.dac.max_sample_rate ? `${(s.dac.max_sample_rate / 1000).toFixed(1)} kHz` : "—";
-      els.dacCaps.textContent = `Форматы: ${fmts} · Макс.: ${maxRate}`;
+      els.dacCaps.textContent = `Formats: ${fmts} · Max: ${maxRate}`;
     } else {
-      els.dacCaps.textContent = "Форматы: —";
+      els.dacCaps.textContent = "Formats: —";
     }
   }
 
@@ -601,7 +601,7 @@
     els.usbSpeedTag.textContent = usb.speed_label || "—";
     els.usbSpeedTag.className = uStatus === "healthy" ? "accent-green" : (uStatus === "warn_fullspeed" ? "accent-amber" : "accent-cyan");
     const syncStr = [usb.sync_mode || "UAC2", usb.packet_interval || "", `${usb.urbs_per_sec || 0} URB/s`].filter(Boolean).join(" · ");
-    els.usbSyncLine.textContent = usb.attached ? syncStr : "Ожидание подключения USB-ЦАП";
+    els.usbSyncLine.textContent = usb.attached ? syncStr : "Waiting for the USB DAC to attach";
     if (usb.last_error) {
       els.usbErrLine.textContent = `! ${usb.last_error}`;
       els.usbErrLine.className = "appliance-sub accent-red";
@@ -621,8 +621,8 @@
     els.btnDarkGate.classList.toggle("active", currentDarkGate);
     if (!currentDarkGate) {
       els.btnDarkGate.textContent = "OFF";
-      els.darkGateVal.textContent = "Периферия и C-States в штатном режиме";
-      els.darkGateSub.textContent = "Гашение периферии отключено";
+      els.darkGateVal.textContent = "Peripherals and C-States at OS defaults";
+      els.darkGateSub.textContent = "Peripheral gating disabled";
     } else if (dg.active) {
       els.btnDarkGate.textContent = "ENGAGED";
       const cs = dg.cstate_locked ? "0µs" : "std";
@@ -632,7 +632,7 @@
     } else {
       els.btnDarkGate.textContent = "ARMED";
       els.darkGateVal.textContent = "LEDs · USB-PM · C-State 0µs · Core Shield";
-      els.darkGateSub.textContent = "Авто-включение при ALSA RUNNING";
+      els.darkGateSub.textContent = "Engages automatically when ALSA runs";
     }
 
     // H11: Quiet-PHY 802.3az EEE + DSCP EF Hardware QoS
@@ -642,7 +642,7 @@
     const ifList = (qphy.interfaces && qphy.interfaces.length) ? qphy.interfaces.join(",") : "NIC";
     els.quietPhyVal.textContent = currentQuietPhy
       ? `802.3az LPI OFF (${ifList})`
-      : "802.3az EEE по умолчанию ОС";
+      : "802.3az EEE at the OS default";
     els.quietPhySub.textContent = `QoS: ${qphy.dscp || "DSCP EF (0xB8) · SO_PRIORITY 6"}`;
 
     // H15 + H16: Bit-Perfect CRC32/MD5 Proof & DSD/PCM Altset Guard
@@ -687,8 +687,8 @@
     const heapMB = Number(gcf.heap_objects_mb || 0).toFixed(2);
     els.gcFreezeVal.textContent = `Stream GC: ${gcf.stream_gc_cycles || 0} · Heap: ${heapMB} MB`;
     els.gcFreezeSub.textContent = currentGcFreeze
-      ? `UI clients: ${gcf.ui_subscribers || 0} (STW=0 при закрытом UI · лимит ${gcf.safety_limit_mb || 64} MB)`
-      : "Стандартный GOGC=100";
+      ? `UI clients: ${gcf.ui_subscribers || 0} (STW=0 while the UI is closed · limit ${gcf.safety_limit_mb || 64} MB)`
+      : "Default GOGC=100";
 
     // H4: Universal DAC Clock-Hold
     els.holdBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.hold) === holdSec));
@@ -777,7 +777,7 @@
 
     const upnpTrack = src === "upnp" ? (pl.title || pl.uri || "") : "";
     if (pl.error && src === "upnp") {
-      els.playerTrack.textContent = `Ошибка: ${pl.error}`;
+      els.playerTrack.textContent = `Error: ${pl.error}`;
     } else if (upnpTrack) {
       const timeTag = pl.elapsed > 0 ? ` · ${fmtSec(pl.elapsed)}` : "";
       els.playerTrack.textContent = `${upnpTrack}${timeTag}`;
@@ -787,8 +787,8 @@
 
     const apTrack = [apMeta.artist, apMeta.title].filter(Boolean).join(" — ");
     els.airplaySub.textContent = src === "airplay"
-      ? (apTrack ? `[${apMeta.codec || "ALAC"}] ${apTrack}` : "Активная сессия AirPlay → ALSA")
-      : "Ожидание AirPlay сессии (ALAC / PCM)";
+      ? (apTrack ? `[${apMeta.codec || "ALAC"}] ${apTrack}` : "AirPlay session active → ALSA")
+      : "Waiting for an AirPlay session (ALAC / PCM)";
 
     els.sdmlinkSub.textContent = sdmInfo.active
       ? `[${(sdmInfo.transport || "tcp").toUpperCase()}] ${sdmInfo.stream_name || sdmInfo.client} · retx:${sdmInfo.retransmits || 0} crc:${sdmInfo.crc_errors || 0}`
@@ -828,8 +828,8 @@
       const maxRate = s.dac.max_sample_rate ? `${(s.dac.max_sample_rate / 1000).toFixed(1)} kHz` : "";
       els.dacMeta.textContent = `hw:CARD=${s.dac.id},DEV=0 · ${dsdCap}${maxRate ? " · " + maxRate : ""}`;
     } else {
-      els.dacName.textContent = "USB-ЦАП не обнаружен";
-      els.dacMeta.textContent = "Подключите UAC2 ЦАП и нажмите Rescan DAC";
+      els.dacName.textContent = "No USB DAC detected";
+      els.dacMeta.textContent = "Attach a UAC2 DAC and press Rescan DAC";
     }
 
     updateDACSelector(s);
@@ -876,12 +876,12 @@
 
     if (locked) {
       els.mixerHint.textContent = mixer.available
-        ? `Микшер ЦАП (${mixer.volume_control || mixer.mute_control}): зафиксирован на 100%`
-        : "Bit-Perfect Lock активен (ЦАП без UAC2 микшера)";
+        ? `DAC mixer (${mixer.volume_control || mixer.mute_control}): locked at 100%`
+        : "Bit-Perfect Lock active (DAC has no UAC2 mixer)";
     } else if (mixer.available) {
-      els.mixerHint.textContent = `Контрол ЦАП: ${mixer.volume_control || "—"}`;
+      els.mixerHint.textContent = `DAC control: ${mixer.volume_control || "—"}`;
     } else {
-      els.mixerHint.textContent = "Этот USB-ЦАП не предоставляет UAC2 аппаратный микшер";
+      els.mixerHint.textContent = "This USB DAC exposes no UAC2 hardware mixer";
     }
 
     renderDeterminism(s.determinism);
@@ -946,9 +946,9 @@
     const server = els.slimServerInput.value.trim();
     try {
       await apiPost("/slimproto/server", { server });
-      showToast(server ? `Music Assistant / LMS: ${server}` : "Music Assistant: авто-поиск UDP :3483");
+      showToast(server ? `Music Assistant / LMS: ${server}` : "Music Assistant: auto-discovery on UDP :3483");
     } catch (err) {
-      showToast(`Ошибка сохранения SlimProto: ${err.message}`, true);
+      showToast(`Could not save the SlimProto server: ${err.message}`, true);
     }
   });
 
@@ -956,9 +956,9 @@
     try {
       await apiPost("/scope/reset");
       scopeHistory.length = 0;
-      showToast("Статистика RT Scope и USB сброшена");
+      showToast("RT scope and USB statistics reset");
     } catch (err) {
-      showToast(`Ошибка сброса Scope: ${err.message}`, true);
+      showToast(`Could not reset the scope: ${err.message}`, true);
     }
   });
 
@@ -966,9 +966,9 @@
     const next = !currentDarkGate;
     try {
       await apiPost("/appliance/config", { dark_gate: next });
-      showToast(next ? "Dark Gate + C-State Lock + Core Shield включены" : "Dark-Hardware Gate отключён");
+      showToast(next ? "Dark Gate + C-State Lock + Core Shield enabled" : "Dark-Hardware Gate disabled");
     } catch (err) {
-      showToast(`Ошибка Dark-Hardware Gate: ${err.message}`, true);
+      showToast(`Dark-Hardware Gate failed: ${err.message}`, true);
     }
   });
 
@@ -976,9 +976,9 @@
     const next = !currentQuietPhy;
     try {
       await apiPost("/appliance/config", { quiet_phy: next });
-      showToast(next ? "Quiet-PHY 802.3az EEE отключён (LPI-free Ethernet)" : "Quiet-PHY возвращён к настройкам ОС");
+      showToast(next ? "Quiet-PHY: 802.3az EEE disabled (LPI-free Ethernet)" : "Quiet-PHY back to the OS defaults");
     } catch (err) {
-      showToast(`Ошибка Quiet-PHY: ${err.message}`, true);
+      showToast(`Quiet-PHY failed: ${err.message}`, true);
     }
   });
 
@@ -986,9 +986,9 @@
     const next = !currentAltsetGuard;
     try {
       await apiPost("/appliance/config", { altset_guard: next });
-      showToast(next ? "DSD/PCM Altset Guard включён (15ms 0x69 + 25ms settle)" : "DSD/PCM Altset Guard отключён");
+      showToast(next ? "DSD/PCM Altset Guard on (15ms 0x69 + 25ms settle)" : "DSD/PCM Altset Guard off");
     } catch (err) {
-      showToast(`Ошибка Altset Guard: ${err.message}`, true);
+      showToast(`Altset Guard failed: ${err.message}`, true);
     }
   });
 
@@ -996,9 +996,9 @@
     const next = !currentGcFreeze;
     try {
       await apiPost("/appliance/config", { gc_freeze: next });
-      showToast(next ? "Go GC Freeze включён (STW=0 в headless-режиме)" : "Go GC Freeze отключён");
+      showToast(next ? "Go GC Freeze on (STW=0 in headless mode)" : "Go GC Freeze off");
     } catch (err) {
-      showToast(`Ошибка GC Freeze: ${err.message}`, true);
+      showToast(`GC Freeze failed: ${err.message}`, true);
     }
   });
 
@@ -1007,9 +1007,9 @@
       const sec = Number(btn.dataset.hold);
       try {
         await apiPost("/appliance/config", { clock_hold_sec: sec });
-        showToast(sec > 0 ? `DAC PLL Clock-Hold: ${sec} сек` : "DAC PLL Clock-Hold отключён");
+        showToast(sec > 0 ? `DAC PLL clock-hold: ${sec} s` : "DAC PLL clock-hold off");
       } catch (err) {
-        showToast(`Ошибка Clock-Hold: ${err.message}`, true);
+        showToast(`Clock-hold failed: ${err.message}`, true);
       }
     });
   });
@@ -1018,18 +1018,18 @@
     const next = !currentZeroWrite;
     try {
       await apiPost("/appliance/config", { zero_disk_write: next });
-      showToast(next ? "Zero-Disk-Write: изменения только в RAM" : "Zero-Disk-Write отключён (авто-сохранение)");
+      showToast(next ? "Zero-Disk-Write: changes live in RAM only" : "Zero-Disk-Write off (auto-save on)");
     } catch (err) {
-      showToast(`Ошибка Zero-Disk-Write: ${err.message}`, true);
+      showToast(`Zero-Disk-Write failed: ${err.message}`, true);
     }
   });
 
   els.btnCommitFlash.addEventListener("click", async () => {
     try {
       await apiPost("/appliance/commit");
-      showToast("Настройки атомарно записаны на флеш");
+      showToast("Settings written to flash atomically");
     } catch (err) {
-      showToast(`Ошибка записи на флеш: ${err.message}`, true);
+      showToast(`Could not write to flash: ${err.message}`, true);
     }
   });
 
@@ -1037,9 +1037,9 @@
     const wantRO = !currentRootRO;
     try {
       await apiPost("/appliance/rootfs", { read_only: wantRO });
-      showToast(wantRO ? "RootFS переведена в Read-Only Appliance (защита от выключения)" : "RootFS переведена в Read-Write");
+      showToast(wantRO ? "RootFS switched to Read-Only Appliance (safe against power loss)" : "RootFS switched to Read-Write");
     } catch (err) {
-      showToast(`Ошибка переключения RootFS: ${err.message}`, true);
+      showToast(`RootFS switch failed: ${err.message}`, true);
     }
   });
 
@@ -1067,18 +1067,18 @@
     };
     try {
       await apiPost("/testbench/start", payload);
-      showToast(`Testbench запущен: ${payload.signal}`);
+      showToast(`Testbench started: ${payload.signal}`);
     } catch (err) {
-      showToast(`Ошибка генератора: ${err.message}`, true);
+      showToast(`Generator failed: ${err.message}`, true);
     }
   });
 
   els.btnTbStop.addEventListener("click", async () => {
     try {
       await apiPost("/testbench/stop");
-      showToast("Генератор остановлен");
+      showToast("Generator stopped");
     } catch (err) {
-      showToast(`Ошибка остановки: ${err.message}`, true);
+      showToast(`Could not stop the generator: ${err.message}`, true);
     }
   });
 
@@ -1098,9 +1098,9 @@
       });
       els.sweepContainer.style.display = "block";
       const okCnt = rows.filter((r) => r.ok).length;
-      showToast(`DAC Sweep завершён: ${okCnt} / ${rows.length} частот OK`);
+      showToast(`DAC sweep finished: ${okCnt} / ${rows.length} rates OK`);
     } catch (err) {
-      showToast(`Ошибка DAC Sweep: ${err.message}`, true);
+      showToast(`DAC sweep failed: ${err.message}`, true);
     } finally {
       els.btnTbSweep.disabled = false;
       els.btnTbSweep.textContent = "Auto Rate Sweep";
@@ -1117,9 +1117,9 @@
       scopeHistory.length = 0;
       prevDelay = null;
       peakJitter = 0;
-      showToast(`Активный ЦАП: ${res.dac ? res.dac.name : cardID}`);
+      showToast(`Active DAC: ${res.dac ? res.dac.name : cardID}`);
     } catch (err) {
-      showToast(`Ошибка выбора ЦАП: ${err.message}`, true);
+      showToast(`Could not select the DAC: ${err.message}`, true);
     }
   });
 
@@ -1128,9 +1128,9 @@
       const mode = btn.dataset.input;
       try {
         await apiPost("/input", { input_mode: mode });
-        showToast(`Вход (Input): ${mode.toUpperCase()}`);
+        showToast(`Input source: ${mode.toUpperCase()}`);
       } catch (err) {
-        showToast(`Ошибка выбора входа: ${err.message}`, true);
+        showToast(`Could not switch the input: ${err.message}`, true);
       }
     });
   });
@@ -1140,9 +1140,9 @@
       const mode = btn.dataset.mode;
       try {
         await apiPost("/mode", { dsd_mode: mode });
-        showToast(`Режим DSD: ${mode === "native" ? "Native DSD" : "DoP"}`);
+        showToast(`DSD mode: ${mode === "native" ? "Native DSD" : "DoP"}`);
       } catch (err) {
-        showToast(`Ошибка смены режима: ${err.message}`, true);
+        showToast(`Could not change the DSD mode: ${err.message}`, true);
       }
     });
   });
@@ -1152,9 +1152,9 @@
       const preset = btn.dataset.preset;
       try {
         await apiPost("/audio/config", { buffer_preset: preset });
-        showToast(`Буфер ALSA: ${preset.toUpperCase()}`);
+        showToast(`ALSA buffer: ${preset.toUpperCase()}`);
       } catch (err) {
-        showToast(`Ошибка настройки буфера: ${err.message}`, true);
+        showToast(`Could not set the ALSA buffer: ${err.message}`, true);
       }
     });
   });
@@ -1166,7 +1166,7 @@
         await apiPost("/audio/config", { io_mode: ioMode });
         showToast(`ALSA I/O: ${ioMode.toUpperCase()}`);
       } catch (err) {
-        showToast(`Ошибка смены I/O: ${err.message}`, true);
+        showToast(`Could not change the I/O mode: ${err.message}`, true);
       }
     });
   });
@@ -1175,9 +1175,9 @@
     const nextLock = !currentBitPerfectLock;
     try {
       await apiPost("/volume", { bit_perfect_lock: nextLock });
-      showToast(nextLock ? "Bit-Perfect Lock включён (100%)" : "Аппаратная громкость UAC2 разблокирована");
+      showToast(nextLock ? "Bit-Perfect Lock on (100%)" : "UAC2 hardware volume unlocked");
     } catch (err) {
-      showToast(`Ошибка переключения Lock: ${err.message}`, true);
+      showToast(`Could not toggle the lock: ${err.message}`, true);
     }
   });
 
@@ -1192,7 +1192,7 @@
     try {
       await apiPost("/volume", { volume: vol });
     } catch (err) {
-      showToast(`Ошибка громкости: ${err.message}`, true);
+      showToast(`Could not set the volume: ${err.message}`, true);
     }
   });
 
@@ -1200,34 +1200,34 @@
     try {
       await apiPost("/volume", { mute: !currentMuted });
     } catch (err) {
-      showToast(`Ошибка Mute: ${err.message}`, true);
+      showToast(`Could not toggle mute: ${err.message}`, true);
     }
   });
 
   els.btnRelease.addEventListener("click", async () => {
     try {
       await apiPost("/release");
-      showToast("Аудиоустройство освобождено");
+      showToast("Audio device released");
     } catch (err) {
-      showToast(`Ошибка освобождения: ${err.message}`, true);
+      showToast(`Could not release the device: ${err.message}`, true);
     }
   });
 
   els.btnRescan.addEventListener("click", async () => {
     try {
       const res = await apiPost("/hardware/rescan");
-      showToast(`Обнаружен ЦАП: ${res.dac ? res.dac.name : "OK"}`);
+      showToast(`DAC found: ${res.dac ? res.dac.name : "OK"}`);
     } catch (err) {
-      showToast(`Сканирование не удалось: ${err.message}`, true);
+      showToast(`Rescan failed: ${err.message}`, true);
     }
   });
 
   els.btnResetXRun.addEventListener("click", async () => {
     try {
       await apiPost("/telemetry/xrun/reset");
-      showToast("Счётчик XRUN сброшен");
+      showToast("XRUN counter reset");
     } catch (err) {
-      showToast(`Ошибка сброса XRUN: ${err.message}`, true);
+      showToast(`Could not reset the XRUN counter: ${err.message}`, true);
     }
   });
 
@@ -1238,18 +1238,18 @@
     saveRecentURL(url);
     try {
       await apiPost("/play", { url });
-      showToast("Воспроизведение запущено");
+      showToast("Playback started");
     } catch (err) {
-      showToast(`Ошибка запуска: ${err.message}`, true);
+      showToast(`Could not start playback: ${err.message}`, true);
     }
   });
 
   els.btnStop.addEventListener("click", async () => {
     try {
       await apiPost("/stop");
-      showToast("Воспроизведение остановлено");
+      showToast("Playback stopped");
     } catch (err) {
-      showToast(`Ошибка остановки: ${err.message}`, true);
+      showToast(`Could not stop playback: ${err.message}`, true);
     }
   });
 
